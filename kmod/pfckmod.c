@@ -36,42 +36,42 @@ struct CPUID_LEAF{
 
 
 /* Forward Declarations */
-static ssize_t pfcCfgRd(struct file*          f,
-                        struct kobject*       kobj,
-                        struct bin_attribute* binattr,
-                        char*                 buf,
-                        loff_t                off,
-                        size_t                len);
-static ssize_t pfcCfgWr(struct file*          f,
-                        struct kobject*       kobj,
-                        struct bin_attribute* binattr,
-                        char*                 buf,
-                        loff_t                off,
-                        size_t                len);
-static ssize_t pfcMskRd(struct file*          f,
-                        struct kobject*       kobj,
-                        struct bin_attribute* binattr,
-                        char*                 buf,
-                        loff_t                off,
-                        size_t                len);
-static ssize_t pfcCntRd(struct file*          f,
-                        struct kobject*       kobj,
-                        struct bin_attribute* binattr,
-                        char*                 buf,
-                        loff_t                off,
-                        size_t                len);
-static ssize_t pfcCntWr(struct file*          f,
-                        struct kobject*       kobj,
-                        struct bin_attribute* binattr,
-                        char*                 buf,
-                        loff_t                off,
-                        size_t                len);
-static ssize_t pfcMsrRd (struct file*          f,
-                         struct kobject*       kobj,
-                         struct bin_attribute* binattr,
-                         char*                 buf,
-                         loff_t                off,
-                         size_t                len);
+static ssize_t pfcCfgRd(struct file*                f,
+                        struct kobject*             kobj,
+                        const struct bin_attribute* binattr,
+                        char*                       buf,
+                        loff_t                      off,
+                        size_t                      len);
+static ssize_t pfcCfgWr(struct file*                f,
+                        struct kobject*             kobj,
+                        const struct bin_attribute* binattr,
+                        char*                       buf,
+                        loff_t                      off,
+                        size_t                      len);
+static ssize_t pfcMskRd(struct file*                f,
+                        struct kobject*             kobj,
+                        const struct bin_attribute* binattr,
+                        char*                       buf,
+                        loff_t                      off,
+                        size_t                      len);
+static ssize_t pfcCntRd(struct file*                f,
+                        struct kobject*             kobj,
+                        const struct bin_attribute* binattr,
+                        char*                       buf,
+                        loff_t                      off,
+                        size_t                      len);
+static ssize_t pfcCntWr(struct file*                f,
+                        struct kobject*             kobj,
+                        const struct bin_attribute* binattr,
+                        char*                       buf,
+                        loff_t                      off,
+                        size_t                      len);
+static ssize_t pfcMsrRd (struct file*                f,
+                         struct kobject*             kobj,
+                         const struct bin_attribute* binattr,
+                         char*                       buf,
+                         loff_t                      off,
+                         size_t                      len);
 static ssize_t pfcVerboseRd(struct kobject*        kobj,
                             struct kobj_attribute* attr,
                             char*                  buf);
@@ -186,7 +186,7 @@ static struct attribute*  PFC_STR_ATTR_GRP_LIST[] = {
 static const struct attribute_group PFC_ATTR_GRP        = {
 	.name       = NULL,
 	.attrs      = PFC_STR_ATTR_GRP_LIST,
-	.bin_attrs  = (struct bin_attribute	**)PFC_BIN_ATTR_GRP_LIST
+	.bin_attrs  = PFC_BIN_ATTR_GRP_LIST
 };
 
 
@@ -345,11 +345,9 @@ static void pfcWRMSR(uint64_t addr, uint64_t newVal){
 	/**
 	 * Blend new and old & Writeback
 	 */
-	
+
 	newVal = (~mask&newVal) | (mask&pfcRDMSR(addr));
-	native_write_msr(addr,
-	                 (uint32_t)(newVal >>  0),
-	                 (uint32_t)(newVal >> 32));
+	native_write_msr(addr, newVal);
 }
 
 /**
@@ -492,12 +490,12 @@ uint64_t pfcGpCntRdVal(int i            ){
  * @return Bytes of configuration data read
  */
 
-static ssize_t pfcCfgRd (struct file*          f,
-                         struct kobject*       kobj,
-                         struct bin_attribute* binattr,
-                         char*                 buf,
-                         loff_t                off,
-                         size_t                len){
+static ssize_t pfcCfgRd (struct file*                f,
+                         struct kobject*             kobj,
+                         const struct bin_attribute* binattr,
+                         char*                       buf,
+                         loff_t                      off,
+                         size_t                      len){
 	int pmcStart, pmcEnd, i, j;
 	uint64_t* buf64 = (uint64_t*)buf;
 	
@@ -540,12 +538,12 @@ static ssize_t pfcCfgRd (struct file*          f,
  * @return Bytes of configuration data written
  */
 
-static ssize_t pfcCfgWr(struct file*          f,
-                        struct kobject*       kobj,
-                        struct bin_attribute* binattr,
-                        char*                 buf,
-                        loff_t                off,
-                        size_t                len){
+static ssize_t pfcCfgWr(struct file*                f,
+                        struct kobject*             kobj,
+                        const struct bin_attribute* binattr,
+                        char*                       buf,
+                        loff_t                      off,
+                        size_t                      len){
 	int pmcStart, pmcEnd, i, j;
 	uint64_t* buf64 = (uint64_t*)buf;
 	
@@ -599,12 +597,12 @@ static ssize_t pfcCfgWr(struct file*          f,
  * @return Bytes of mask data read
  */
 
-static ssize_t pfcMskRd (struct file*          f,
-                         struct kobject*       kobj,
-                         struct bin_attribute* binattr,
-                         char*                 buf,
-                         loff_t                off,
-                         size_t                len){
+static ssize_t pfcMskRd (struct file*                f,
+                         struct kobject*             kobj,
+                         const struct bin_attribute* binattr,
+                         char*                       buf,
+                         loff_t                      off,
+                         size_t                      len){
 	int pmcStart, pmcEnd, i, j;
 	uint64_t* buf64 = (uint64_t*)buf;
 	
@@ -647,12 +645,12 @@ static ssize_t pfcMskRd (struct file*          f,
  * @return Bytes of counter data read
  */
 
-static ssize_t pfcCntRd (struct file*          f,
-                         struct kobject*       kobj,
-                         struct bin_attribute* binattr,
-                         char*                 buf,
-                         loff_t                off,
-                         size_t                len){
+static ssize_t pfcCntRd (struct file*                f,
+                         struct kobject*             kobj,
+                         const struct bin_attribute* binattr,
+                         char*                       buf,
+                         loff_t                      off,
+                         size_t                      len){
 	int pmcStart, pmcEnd, i, j;
 	uint64_t* buf64 = (uint64_t*)buf;
 	
@@ -695,12 +693,12 @@ static ssize_t pfcCntRd (struct file*          f,
  * @return Bytes of counter data written
  */
 
-static ssize_t pfcCntWr(struct file*          f,
-                        struct kobject*       kobj,
-                        struct bin_attribute* binattr,
-                        char*                 buf,
-                        loff_t                off,
-                        size_t                len){
+static ssize_t pfcCntWr(struct file*                f,
+                        struct kobject*             kobj,
+                        const struct bin_attribute* binattr,
+                        char*                       buf,
+                        loff_t                      off,
+                        size_t                      len){
 	int pmcStart, pmcEnd, i, j;
 	uint64_t* buf64 = (uint64_t*)buf;
 	
@@ -741,12 +739,12 @@ static ssize_t pfcCntWr(struct file*          f,
  * @return MSR bytes read
  */
 
-static ssize_t pfcMsrRd (struct file*          f,
-                         struct kobject*       kobj,
-                         struct bin_attribute* binattr,
-                         char*                 buf,
-                         loff_t                off,
-                         size_t                len){
+static ssize_t pfcMsrRd (struct file*                f,
+                         struct kobject*             kobj,
+                         const struct bin_attribute* binattr,
+                         char*                       buf,
+                         loff_t                      off,
+                         size_t                      len){
 	uint64_t v;
 	
 	if(len != 8){
